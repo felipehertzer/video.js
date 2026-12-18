@@ -154,10 +154,12 @@ export default defineConfig({
       {
         // Cores are mutated during render and read back with getState(). React Compiler only tracks the inputs when
         // both happen in the same component; a core mutated in one component and read in another memoises stale state.
+        // It also drops a `void value;` read, and with it the memo's dependency on that value.
         files: ['packages/react/src/**'],
         excludeFiles: ['packages/react/src/**/tests/**', 'packages/react/src/testing/**'],
         rules: {
           'videojs/no-orphan-core-mutation': 'error',
+          'videojs/no-void-dependency': 'error',
         },
       },
       {

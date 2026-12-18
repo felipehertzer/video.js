@@ -1,15 +1,9 @@
 'use client';
 
-import {
-  type FlatTranslations,
-  flattenTranslations,
-  getI18nTranslations,
-  type Locale,
-  type Translations,
-} from '@videojs/core/i18n';
+import { type FlatTranslations, flattenTranslations, type Locale, type Translations } from '@videojs/core/i18n';
 import { useMemo } from 'react';
 
-import { useRegistryEpoch } from './use-registry-epoch';
+import { getRegistryTranslations, useRegistryEpoch } from './use-registry-epoch';
 
 export function useMergedTranslations(
   resolvedLocale: Locale,
@@ -19,8 +13,7 @@ export function useMergedTranslations(
   const registryEpoch = useRegistryEpoch();
 
   return useMemo(() => {
-    void registryEpoch;
-    const registryLayer = getI18nTranslations(resolvedLocale);
+    const registryLayer = getRegistryTranslations(resolvedLocale, registryEpoch);
 
     return {
       ...lazyLayer,

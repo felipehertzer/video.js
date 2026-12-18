@@ -3,13 +3,14 @@
 import {
   createTranslator,
   DEFAULT_LOCALE,
-  getI18nTranslations,
   type Locale,
   onI18nRegistryChange,
   type Translations,
   type Translator,
 } from '@videojs/core/i18n';
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
+
+import { getRegistryTranslations } from './use-registry-epoch';
 
 export type AddLocaleRoot = () => () => void;
 
@@ -44,10 +45,10 @@ export function useTranslator(): Translator {
     return onI18nRegistryChange(() => invalidateRegistry());
   }, []);
 
-  const fallback = useMemo(() => {
-    void registryEpoch;
-    return createTranslator(getI18nTranslations(DEFAULT_LOCALE), DEFAULT_LOCALE);
-  }, [registryEpoch]);
+  const fallback = useMemo(
+    () => createTranslator(getRegistryTranslations(DEFAULT_LOCALE, registryEpoch), DEFAULT_LOCALE),
+    [registryEpoch]
+  );
 
   if (!ctx) {
     return fallback;

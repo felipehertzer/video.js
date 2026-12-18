@@ -1,5 +1,5 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import { loadLocale, resetI18nRegistry } from '@videojs/core/i18n';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { loadLocale, registerI18n, resetI18nRegistry } from '@videojs/core/i18n';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
@@ -31,6 +31,28 @@ describe('I18nProvider', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('label').textContent).toBe(expected);
+    });
+  });
+
+  it('uses a pack registered after mount', async () => {
+    function Probe(): ReactElement {
+      const t = useTranslator();
+
+      return <span data-testid="label">{t('Play')}</span>;
+    }
+
+    render(
+      <I18nProvider locale="en">
+        <Probe />
+      </I18nProvider>
+    );
+
+    expect(screen.getByTestId('label').textContent).toBe('Play');
+
+    act(() => registerI18n('en', { Play: 'Start' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('label').textContent).toBe('Start');
     });
   });
 });
